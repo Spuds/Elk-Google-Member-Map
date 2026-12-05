@@ -275,7 +275,7 @@ function initialize()
 	infoWindow = new google.maps.InfoWindow();
 
 	// Load member data
-	makeRequest(elk_scripturl + "?action=MemberMap;sa=xml");
+	makeRequest(elk_scripturl + "?action=MemberMap;api=xml");
 
 	// Our own reset to initial state button since its gone walkies in the v3 api
 	let reset = document.getElementById("googleMapReset");

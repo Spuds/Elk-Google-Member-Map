@@ -49,12 +49,21 @@ class MemberMap extends AbstractController
 	}
 
 	/**
-	 * Default action method, if a specific method wasn't
-	 * directly called already. Simply forwards to main.
+	 * Default action method, if a specific action method wasn't
+	 * directly called already. Handles the XML marker data request,
+	 * otherwise forwards to the main map page.
 	 */
 	public function action_index()
 	{
 		global $context, $txt;
+
+		// Could use action array, but this is simpler in this instance.
+		if ($this->getApi() === 'xml')
+		{
+			$this->action_xml();
+
+			return;
+		}
 
 		// Add it to the linktree
 		$context['breadcrumbs'][] = [
@@ -165,8 +174,11 @@ class MemberMap extends AbstractController
 	{
 		global $context, $settings, $options, $scripturl, $txt, $modSettings;
 
-		// Make sure the buffer is empty
-		ob_clean();
+		// Make sure the output buffers are empty
+		while (ob_get_level() > 0)
+		{
+			@ob_end_clean();
+		}
 
 		// XML Header
 		$headers = Headers::instance();
@@ -311,6 +323,9 @@ class MemberMap extends AbstractController
 					<a href="' . $member['href'] . '">' . $member['name'] . '</a>
 				</h1>';
 
+			// XML escape the marker label, it is a plain text attribute
+			$label = Util::htmlspecialchars($member['name']);
+
 			// Let's bring it all together lat/lng/gender/header/label are attributes of the marker
 			$members = '<marker lat="' . round($member['googleMap']['latitude'], 8) . '" lng="' . round($member['googleMap']['longitude'], 8) . '"';
 			$members .= ' gender="0"';
@@ -318,11 +333,11 @@ class MemberMap extends AbstractController
 
 			if (!empty($modSettings['googleMap_BoldMember']) && $member['googleMap']['pindate'] >= $last_week)
 			{
-				$members .= ' label="[b]' . $member['name'] . '[/b]"><![CDATA[' . $dataBlurb . ']]></marker>';
+				$members .= ' label="[b]' . $label . '[/b]"><![CDATA[' . $dataBlurb . ']]></marker>';
 			}
 			else
 			{
-				$members .= ' label="' . $member['name'] . '"><![CDATA[' . $dataBlurb . ']]></marker>';
+				$members .= ' label="' . $label . '"><![CDATA[' . $dataBlurb . ']]></marker>';
 			}
 
 			echo $members;
