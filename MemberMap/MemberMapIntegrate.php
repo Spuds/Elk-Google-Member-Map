@@ -122,7 +122,7 @@ function ilpf_googlemap(&$profile_fields)
  *
  * - Called from Profile.subs.php / setupProfileContext
  * - Used to add additional sections to the profile context for a page load, here we
- * add latitude to be displayed, its defined by integrate_load_profile_fields above
+ * add latitude to be displayed, it's defined by integrate_load_profile_fields above
  *
  * @param array $fields
  */
